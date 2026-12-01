@@ -112,7 +112,7 @@ exception when unique_violation then
 end;
 $$;
 
--- Persetujuan memasukkan item katalog dan menandai usulan dalam satu transaksi.
+-- Persetujuan memasukkan item katalog sebagai sudah dipilih (dibelikan pengusul) dan menandai usulan dalam satu transaksi.
 create or replace function public.approve_registry_suggestion(p_suggestion_id uuid)
 returns void
 language plpgsql
@@ -121,6 +121,7 @@ set search_path = public, pg_temp
 as $$
 declare
   suggestion_row public.registry_item_suggestions%rowtype;
+  new_item_id uuid;
 begin
   if auth.uid() is null then
     raise exception 'Admin login diperlukan untuk menyetujui usulan.';
@@ -135,8 +136,16 @@ begin
     raise exception 'Usulan tidak ditemukan atau sudah ditinjau.';
   end if;
 
-  insert into public.registry_items(name, description, category, price, image_url, purchase_url)
-  values (suggestion_row.name, suggestion_row.description, suggestion_row.category, suggestion_row.price, suggestion_row.image_url, suggestion_row.purchase_url);
+  insert into public.registry_items(name, description, category, price, image_url, purchase_url, status)
+  values (suggestion_row.name, suggestion_row.description, suggestion_row.category, suggestion_row.price, suggestion_row.image_url, suggestion_row.purchase_url, 'reserved')
+  returning id into new_item_id;
+
+  insert into public.registry_reservations(item_id, giver_name, note)
+  values (
+    new_item_id,
+    coalesce(nullif(trim(suggestion_row.submitter_name), ''), 'Pengusul'),
+    'Usulan barang (sudah dibelikan pengusul)'
+  );
 
   update public.registry_item_suggestions
   set status = 'approved', reviewed_at = now()
