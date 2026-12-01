@@ -6,6 +6,7 @@ Aplikasi Baby Registry berbahasa Indonesia, responsif untuk HP/desktop, dengan k
 - Tampilan katalog dan formulir reservasi sudah dibuat.
 - Mode demo menggunakan data contoh ketika Supabase belum dikonfigurasi.
 - Backend Supabase disiapkan melalui `supabase.sql`.
+- Pengunjung dapat mengusulkan barang; kiriman privat dan hanya tampil di dashboard admin sampai disetujui.
 - Nama pemberi kado dan catatan disimpan di tabel privat `registry_reservations`; pengunjung publik tidak mendapat akses SELECT ke tabel ini.
 - Fungsi database `reserve_registry_item` mengunci baris item saat reservasi sehingga dua pengunjung tidak dapat memilih hadiah yang sama secara bersamaan.
 
@@ -17,6 +18,12 @@ Aplikasi Baby Registry berbahasa Indonesia, responsif untuk HP/desktop, dengan k
 5. Jalankan seluruh isi `supabase.sql` di Supabase → SQL Editor.
 6. Buat akun admin di Supabase → Authentication → Users → Add user (email/password). Jangan aktifkan public sign-up.
 7. Jalankan `npm run dev`, lalu buka alamat lokal yang ditampilkan Vite.
+
+## Usulan barang dari pengunjung
+- Pengunjung mengisi formulir **Usulkan barang**; kiriman masuk sebagai `pending` dan tidak terlihat di katalog publik.
+- Admin meninjau kiriman dari **Dashboard admin**, lalu memilih **Setujui** atau **Tolak**.
+- Persetujuan menambahkan barang ke katalog dan memperbarui status usulan secara atomik.
+- Untuk menambahkan fitur pada project Supabase yang sudah ada, jalankan ulang seluruh `supabase.sql` di SQL Editor.
 
 ## Publikasi gratis
 1. Push folder project ke repository GitHub pribadi.
